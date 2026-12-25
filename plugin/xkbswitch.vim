@@ -16,7 +16,7 @@ let g:loaded_XkbSwitch = 1
 " prevent crashes of Vim due to xkb-switch (Github PR #30)
 " FIXME: this is too strict because another hypothetical keyboard layout
 "        switcher (that won't crash) can be used here
-if !has('macunix') && has('unix') && empty($DISPLAY) && empty($SWAYSOCK)
+if !has('macunix') && has('unix') && empty($DISPLAY) && empty($WAYLAND_DISPLAY)
     let g:XkbSwitchEnabled = 0
 endif
 
@@ -41,6 +41,10 @@ fun! s:find_library(backend, name)
         let g:XkbSwitchLib = '/usr/lib32/'.a:backend.'/'.a:name
     endif
 endfun
+
+if !exists('g:XkbSwitchLib') && !empty($NIRI_SOCKET)
+    call s:find_library('xkb-switch-niri', 'libxkbswitchniri.so')
+endif
 
 if !exists('g:XkbSwitchLib') && !empty($SWAYSOCK)
     call s:find_library('sway-vim-kbswitch', 'libswaykbswitch.so')
